@@ -1,5 +1,10 @@
-class Config:
-    DB_URL = "postgresql+asyncpg://postgres:567234@localhost:5432/todo_app"
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
-config = Config
+class Settings(BaseSettings):
+    DB_URL: str
+
+    model_config = SettingsConfigDict(env_file=".env")
+
+
+config = Settings()

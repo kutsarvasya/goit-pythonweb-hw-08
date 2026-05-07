@@ -20,6 +20,21 @@ async def get_contacts(
     return await repo.get_contacts(skip, limit)
 
 
+@router.get("/search/", response_model=List[ContactResponse])
+async def search_contacts(
+    query: str = Query(..., min_length=1),
+    db: AsyncSession = Depends(get_db),
+):
+    repo = ContactRepository(db)
+    return await repo.search_contacts(query)
+
+
+@router.get("/birthdays/", response_model=List[ContactResponse])
+async def get_upcoming_birthdays(db: AsyncSession = Depends(get_db)):
+    repo = ContactRepository(db)
+    return await repo.get_upcoming_birthdays()
+
+
 @router.get("/{contact_id}", response_model=ContactResponse)
 async def get_contact(contact_id: int, db: AsyncSession = Depends(get_db)):
     repo = ContactRepository(db)
@@ -55,18 +70,3 @@ async def delete_contact(contact_id: int, db: AsyncSession = Depends(get_db)):
     if contact is None:
         raise HTTPException(status_code=404, detail="Contact not found")
     return contact
-
-
-@router.get("/search/", response_model=List[ContactResponse])
-async def search_contacts(
-    query: str = Query(..., min_length=1),
-    db: AsyncSession = Depends(get_db),
-):
-    repo = ContactRepository(db)
-    return await repo.search_contacts(query)
-
-
-@router.get("/birthdays/", response_model=List[ContactResponse])
-async def get_upcoming_birthdays(db: AsyncSession = Depends(get_db)):
-    repo = ContactRepository(db)
-    return await repo.get_upcoming_birthdays()
